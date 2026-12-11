@@ -1,10 +1,12 @@
 const webhookService = require("../services/webhookService");
 const telegramService = require("../services/telegramService");
-const { isHeliusAuthorized } = require("../services/heliusAuth");
+const { heliusAuthFailure } = require("../services/heliusAuth");
 
 exports.heliusWebhook = (req, res) => {
-  if (!isHeliusAuthorized(req.get("Authorization"))) {
-    return res.sendStatus(401);
+  const authFailure = heliusAuthFailure(req.get("Authorization"));
+
+  if (authFailure) {
+    return res.sendStatus(authFailure);
   }
 
   const transactions = Array.isArray(req.body) ? req.body : [];

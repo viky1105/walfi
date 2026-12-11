@@ -13,14 +13,6 @@ const authLimiter = rateLimit({
   message,
 });
 
-const linkLimiter = rateLimit({
-  windowMs: 60_000,
-  max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message,
-});
-
 const apiLimiter = rateLimit({
   windowMs: 60_000,
   max: 300,
@@ -32,6 +24,5 @@ const apiLimiter = rateLimit({
 
 module.exports = {
   authLimiter,
-  linkLimiter,
   apiLimiter,
 };

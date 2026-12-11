@@ -71,9 +71,9 @@ export default function CopySettingsForm() {
         return;
       }
 
-      if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > 5000) {
+      if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > 1500) {
         setMessageTone("bad");
-        setMessage("Slippage must be a whole number of basis points from 0 to 5000.");
+        setMessage("Slippage must be a whole number of basis points from 0 to 1500 (15%).");
         return;
       }
 
@@ -237,7 +237,7 @@ export default function CopySettingsForm() {
               <input
                 type="number"
                 min="0"
-                max="5000"
+                max="1500"
                 value={settings.slippage_bps}
                 onChange={(event) =>
                   setSettings((prev) => ({

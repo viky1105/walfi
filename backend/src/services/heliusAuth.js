@@ -10,17 +10,23 @@ function safeEqual(left, right) {
 }
 
 function isHeliusAuthorized(authorizationHeader) {
+  return heliusAuthFailure(authorizationHeader) === null;
+}
+
+function heliusAuthFailure(authorizationHeader) {
   const secret = process.env.HELIUS_WEBHOOK_SECRET;
 
-  if (!secret) return true;
-  if (!authorizationHeader) return false;
+  if (!secret) return 503;
+  if (!authorizationHeader) return 401;
 
-  return (
+  const authorized =
     safeEqual(authorizationHeader, secret) ||
-    safeEqual(authorizationHeader, `Bearer ${secret}`)
-  );
+    safeEqual(authorizationHeader, `Bearer ${secret}`);
+
+  return authorized ? null : 401;
 }
 
 module.exports = {
   isHeliusAuthorized,
+  heliusAuthFailure,
 };
