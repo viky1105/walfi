@@ -44,14 +44,14 @@ async function getTrade(id, userId) {
     .select("*")
     .eq("id", id)
     .eq("user_id", userId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
 
   return data;
 }
 async function finishTrade(id, signature) {
-  return supabase
+  const { error } = await supabase
     .from("paper_trades")
     .update({
       status: "CONFIRMED",
@@ -59,6 +59,8 @@ async function finishTrade(id, signature) {
       executed_at: new Date().toISOString(),
     })
     .eq("id", id);
+
+  if (error) throw error;
 }
 
 async function deletePaperTradesByTrackedWallet(userId, walletId) {

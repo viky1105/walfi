@@ -1,13 +1,13 @@
 const axios = require("axios");
 
-const API_KEY = process.env.HELIUS_API_KEY;
-const WEBHOOK_ID = process.env.HELIUS_WEBHOOK_ID;
 const HELIUS_WEBHOOK_API = "https://api-mainnet.helius-rpc.com/v0/webhooks";
 
 async function updateWebhook(accountAddresses) {
+  const apiKey = process.env.HELIUS_API_KEY;
+  const webhookId = process.env.HELIUS_WEBHOOK_ID;
   const required = {
-    HELIUS_API_KEY: API_KEY,
-    HELIUS_WEBHOOK_ID: WEBHOOK_ID,
+    HELIUS_API_KEY: apiKey,
+    HELIUS_WEBHOOK_ID: webhookId,
     WEBHOOK_URL: process.env.WEBHOOK_URL,
   };
   const missing = Object.keys(required).filter((key) => !required[key]);
@@ -20,17 +20,19 @@ async function updateWebhook(accountAddresses) {
     throw new Error("No active wallets are available to sync to Helius.");
   }
 
-  const url = `${HELIUS_WEBHOOK_API}/${WEBHOOK_ID}?api-key=${API_KEY}`;
-
-  const response = await axios.put(url, {
+  const url = `${HELIUS_WEBHOOK_API}/${webhookId}?api-key=${apiKey}`;
+  const payload = {
     webhookURL: required.WEBHOOK_URL,
-
     accountAddresses,
-
     transactionTypes: ["ANY"],
-
     webhookType: "enhanced",
-  });
+  };
+
+  if (process.env.HELIUS_WEBHOOK_SECRET) {
+    payload.authHeader = process.env.HELIUS_WEBHOOK_SECRET;
+  }
+
+  const response = await axios.put(url, payload);
 
   let webhook = response.data;
 

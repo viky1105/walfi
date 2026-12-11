@@ -1,4 +1,5 @@
 const analyticsService = require("../services/analyticsService");
+const { respondError } = require("../utils/httpError");
 
 exports.getAnalytics = async (req, res) => {
   try {
@@ -6,10 +7,6 @@ exports.getAnalytics = async (req, res) => {
 
     res.json(analytics);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    respondError(res, err);
   }
 };

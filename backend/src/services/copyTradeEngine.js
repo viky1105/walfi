@@ -4,13 +4,11 @@ const { getSwapTransaction } = require("./jupiterSwapService");
 const paperTradeService = require("./paperTradeService");
 const { SOL_MINT } = require("../config/constants");
 const executionQueue = require("./executionQueue");
-const { Connection, PublicKey } = require("@solana/web3.js");
+const { PublicKey } = require("@solana/web3.js");
+const { getConnection } = require("./solanaRpc");
 
 const LAMPORTS_PER_SOL = 1_000_000_000;
 const FEE_RESERVE_LAMPORTS = 10_000_000; // 0.01 SOL for transaction and account-creation costs.
-const connection = process.env.SOLANA_RPC
-  ? new Connection(process.env.SOLANA_RPC, "confirmed")
-  : null;
 
 async function processCopyTrade({ wallet, token, metadata }) {
   try {
@@ -18,8 +16,6 @@ async function processCopyTrade({ wallet, token, metadata }) {
 
     const settings = await copyService.getSettings(wallet.user_id);
     console.log("[Copy Engine] Looking for settings for user:", wallet.user_id);
-
-    console.log("[Copy Engine] Settings:", settings);
 
     if (!settings || !settings.enabled) {
       console.log("[Copy Engine] Copy trading disabled.");
@@ -47,6 +43,8 @@ async function processCopyTrade({ wallet, token, metadata }) {
       console.warn("[Copy Engine] Fixed SOL amount must be greater than zero.");
       return { status: "skipped", reason: "Invalid fixed SOL amount." };
     }
+
+    const connection = getConnection();
 
     if (!connection) {
       return {

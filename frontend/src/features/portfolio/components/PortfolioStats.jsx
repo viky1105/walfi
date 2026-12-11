@@ -1,33 +1,27 @@
+import { formatAmount } from "../../../shared/format";
+
 export default function PortfolioStats({ trades }) {
   const totalPositions = trades.length;
-
-  const openPositions = trades.filter(
-    (trade) => trade.status === "OPEN",
-  ).length;
-
-  const portfolioValue = trades.reduce(
-    (sum, trade) => sum + trade.buy_price * trade.amount,
-    0,
-  );
+  const openPositions = trades.filter((trade) => trade.status === "OPEN").length;
+  const portfolioValue = trades.reduce((sum, trade) => {
+    const value = Number(trade.buy_price) * Number(trade.amount);
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-        <p className="text-sm text-slate-400">Total positions</p>
-        <h2 className="mt-2 text-3xl font-bold text-white">{totalPositions}</h2>
-      </div>
+    <div className="grid gap-3 sm:grid-cols-3">
+      <Stat label="Positions" value={totalPositions} />
+      <Stat label="Open" value={openPositions} />
+      <Stat label="Cost basis" value={formatAmount(portfolioValue, 2)} />
+    </div>
+  );
+}
 
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-        <p className="text-sm text-slate-400">Open positions</p>
-        <h2 className="mt-2 text-3xl font-bold text-white">{openPositions}</h2>
-      </div>
-
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-        <p className="text-sm text-slate-400">Portfolio value</p>
-        <h2 className="mt-2 text-3xl font-bold text-white">
-          {portfolioValue.toFixed(2)}
-        </h2>
-      </div>
+function Stat({ label, value }) {
+  return (
+    <div className="panel px-4 py-3">
+      <p className="text-xs text-muted">{label}</p>
+      <p className="num mt-1 text-2xl font-semibold">{value}</p>
     </div>
   );
 }

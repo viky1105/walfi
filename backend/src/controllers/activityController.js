@@ -1,4 +1,5 @@
 const activityService = require("../services/activityService");
+const { respondError } = require("../utils/httpError");
 
 exports.getRecentActivity = async (req, res) => {
   try {
@@ -6,10 +7,6 @@ exports.getRecentActivity = async (req, res) => {
 
     res.json(activity);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    respondError(res, err);
   }
 };

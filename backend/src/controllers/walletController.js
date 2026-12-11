@@ -1,4 +1,5 @@
 const walletService = require("../services/walletService");
+const { respondError } = require("../utils/httpError");
 
 exports.addWallet = async (req, res) => {
   try {
@@ -10,11 +11,7 @@ exports.addWallet = async (req, res) => {
 
     res.status(201).json(result);
   } catch (err) {
-    console.error(err);
-
-    res.status(400).json({
-      message: err.message,
-    });
+    respondError(res, err);
   }
 };
 
@@ -24,11 +21,7 @@ exports.getWallets = async (req, res) => {
 
     res.json(wallets);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    respondError(res, err);
   }
 };
 
@@ -38,11 +31,7 @@ exports.getWallet = async (req, res) => {
 
     res.json(wallet);
   } catch (err) {
-    console.error(err);
-
-    res.status(404).json({
-      message: err.message,
-    });
+    respondError(res, err, "Wallet not found.");
   }
 };
 
@@ -51,7 +40,6 @@ exports.deleteWallet = async (req, res) => {
     await walletService.deleteWallet(req.user.id, req.params.id);
     res.sendStatus(204);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: err.message });
+    respondError(res, err);
   }
 };

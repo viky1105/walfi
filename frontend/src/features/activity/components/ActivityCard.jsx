@@ -1,111 +1,60 @@
-import { motion } from "framer-motion";
-import { ArrowUpRight, ArrowDownRight, Circle } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { formatAmount } from "../../../shared/format";
 
 export default function ActivityCard({ activity }) {
   const isBuy = activity.side === "BUY";
-
-  const date = new Date(activity.created_at);
+  const date = activity.created_at ? new Date(activity.created_at) : null;
+  const time =
+    date && !Number.isNaN(date.getTime())
+      ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "—";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{
-        y: -4,
-        scale: 1.01,
-      }}
-      transition={{
-        duration: 0.2,
-      }}
-      className="group relative mb-4 overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl"
-    >
-      {/* Glow */}
-
-      <div
-        className={`absolute right-0 top-0 h-36 w-36 rounded-full blur-3xl ${
-          isBuy ? "bg-emerald-500/10" : "bg-red-500/10"
-        }`}
-      />
-
-      <div className="relative">
-        {/* Header */}
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div
-              className={`flex h-14 w-14 items-center justify-center rounded-2xl ${
-                isBuy ? "bg-emerald-500/20" : "bg-red-500/20"
-              }`}
-            >
-              {isBuy ? (
-                <ArrowUpRight className="text-emerald-400" size={24} />
-              ) : (
-                <ArrowDownRight className="text-red-400" size={24} />
-              )}
-            </div>
-
-            <div>
-              <h2 className="text-lg font-bold">{activity.token_symbol}</h2>
-
-              <p className="mt-1 text-sm text-slate-400">
-                {activity.tracked_wallets?.nickname}
-              </p>
-            </div>
-          </div>
-
+    <article className="panel p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <span
-            className={`rounded-full px-4 py-2 text-xs font-bold ${
-              isBuy
-                ? "bg-emerald-500/15 text-emerald-400"
-                : "bg-red-500/15 text-red-400"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+              isBuy ? "bg-good/15 text-good" : "bg-bad/15 text-bad"
             }`}
           >
-            {activity.side}
+            {isBuy ? <ArrowUpRight size={18} /> : <ArrowDownRight size={18} />}
           </span>
-        </div>
-
-        {/* Details */}
-
-        <div className="mt-6 grid grid-cols-2 gap-4">
-          <Info
-            label="Amount"
-            value={Number(activity.amount).toLocaleString()}
-          />
-
-          <Info label="Price" value={`${activity.price} SOL`} />
-        </div>
-
-        {/* Footer */}
-
-        <div className="mt-6 flex items-center justify-between border-t border-white/5 pt-5">
-          <div className="flex items-center gap-2">
-            <Circle
-              size={10}
-              className="live-dot fill-emerald-400 text-emerald-400"
-            />
-            <span className="text-sm text-slate-400">Live</span>
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-semibold">{activity.token_symbol || "Token"}</h3>
+            <p className="truncate text-xs text-muted">
+              {activity.tracked_wallets?.nickname || "Tracked wallet"}
+            </p>
           </div>
-
-          <span className="text-sm text-slate-500">
-            {date.toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </span>
         </div>
+        <span
+          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+            isBuy ? "bg-good/15 text-good" : "bg-bad/15 text-bad"
+          }`}
+        >
+          {activity.side || "—"}
+        </span>
       </div>
-    </motion.div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Info label="Amount" value={formatAmount(activity.amount)} />
+        <Info label="Price" value={`${formatAmount(activity.price)} SOL`} />
+      </div>
+      <div className="mt-3 flex items-center justify-between text-xs text-faint">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-good" />
+          Live
+        </span>
+        <span>{time}</span>
+      </div>
+    </article>
   );
 }
 
 function Info({ label, value }) {
   return (
-    <div className="rounded-2xl bg-black/20 p-4">
-      <p className="text-xs uppercase tracking-widest text-slate-500">
-        {label}
-      </p>
-
-      <h3 className="mt-2 text-lg font-bold">{value}</h3>
+    <div className="inset px-3 py-2">
+      <p className="text-[11px] text-faint">{label}</p>
+      <p className="num mt-0.5 text-sm font-semibold">{value}</p>
     </div>
   );
 }

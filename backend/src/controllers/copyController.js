@@ -1,13 +1,13 @@
 const copyService = require("../services/copyService");
 const telegramService = require("../services/telegramService");
+const { respondError, badRequest } = require("../utils/httpError");
 
 exports.getSettings = async (req, res) => {
   try {
     const settings = await copyService.getSettings(req.user.id);
     res.json(settings);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: err.message });
+    respondError(res, err);
   }
 };
 
@@ -17,11 +17,11 @@ exports.saveSettings = async (req, res) => {
     const slippageBps = Number(req.body.slippage_bps);
 
     if (!Number.isFinite(fixedSol) || fixedSol <= 0) {
-      return res.status(400).json({ message: "fixed_sol must be greater than zero" });
+      throw badRequest("fixed_sol must be greater than zero");
     }
 
     if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > 5_000) {
-      return res.status(400).json({ message: "slippage_bps must be between 0 and 5000" });
+      throw badRequest("slippage_bps must be between 0 and 5000");
     }
 
     const settings = await copyService.saveSettings(req.user.id, {
@@ -33,8 +33,7 @@ exports.saveSettings = async (req, res) => {
     });
     res.json(settings);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: err.message });
+    respondError(res, err);
   }
 };
 

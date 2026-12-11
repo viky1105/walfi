@@ -1,4 +1,5 @@
 const tradeService = require("../services/tradeService");
+const { respondError } = require("../utils/httpError");
 
 exports.getTrades = async (req, res) => {
   try {
@@ -6,11 +7,7 @@ exports.getTrades = async (req, res) => {
 
     res.json(trades);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    respondError(res, err);
   }
 };
 
@@ -20,10 +17,6 @@ exports.getTrade = async (req, res) => {
 
     res.json(trade);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    respondError(res, err);
   }
 };

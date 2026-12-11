@@ -1,4 +1,5 @@
 const broadcastService = require("../services/broadcastService");
+const { respondError } = require("../utils/httpError");
 
 exports.broadcast = async (req, res) => {
   try {
@@ -10,10 +11,6 @@ exports.broadcast = async (req, res) => {
 
     res.json(result);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      error: err.message,
-    });
+    respondError(res, err, "Unable to broadcast this trade.");
   }
 };

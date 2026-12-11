@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const copyRepository = require("../repositories/copyRepository");
+const { badRequest } = require("../utils/httpError");
 
 const LINK_CODES = new Map();
 
@@ -52,18 +53,18 @@ async function linkTelegramChat(code, chatId) {
   const entry = LINK_CODES.get(normalizedCode);
 
   if (!entry) {
-    throw new Error("Invalid link code.");
+    throw badRequest("Invalid link code.");
   }
 
   if (entry.expiresAt < new Date()) {
     LINK_CODES.delete(normalizedCode);
-    throw new Error("Link code has expired.");
+    throw badRequest("Link code has expired.");
   }
 
   const existingSettings = await copyRepository.getSettingsByTelegramChatId(chatId);
 
   if (existingSettings && existingSettings.user_id !== entry.userId) {
-    throw new Error("This Telegram chat is already linked to another Walfi account.");
+    throw badRequest("This Telegram chat is already linked to another Walfi account.");
   }
 
   const settings = await copyRepository.saveSettings(entry.userId, {
@@ -79,7 +80,7 @@ async function setBotExecutionWallet(chatId, executionWallet) {
   const settings = await copyRepository.getSettingsByTelegramChatId(chatId);
 
   if (!settings) {
-    throw new Error("Telegram chat is not linked to a Walfi account.");
+    throw badRequest("Telegram chat is not linked to a Walfi account.");
   }
 
   return copyRepository.saveSettings(settings.user_id, {
@@ -91,7 +92,7 @@ async function unlinkTelegramChat(chatId) {
   const settings = await copyRepository.getSettingsByTelegramChatId(chatId);
 
   if (!settings) {
-    throw new Error("Telegram chat is not linked to a Walfi account.");
+    throw badRequest("Telegram chat is not linked to a Walfi account.");
   }
 
   return copyRepository.saveSettings(settings.user_id, {

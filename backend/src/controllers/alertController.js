@@ -1,4 +1,5 @@
 const alertService = require("../services/alertService");
+const { respondError } = require("../utils/httpError");
 
 exports.getAlerts = async (req, res) => {
   try {
@@ -6,11 +7,7 @@ exports.getAlerts = async (req, res) => {
 
     res.json(alerts);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    respondError(res, err);
   }
 };
 
@@ -20,10 +17,6 @@ exports.markAsRead = async (req, res) => {
 
     res.json(alert);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    respondError(res, err);
   }
 };

@@ -1,4 +1,5 @@
 const executionService = require("../services/executionService");
+const { respondError } = require("../utils/httpError");
 
 exports.executeTrade = async (req, res) => {
   try {
@@ -6,14 +7,11 @@ exports.executeTrade = async (req, res) => {
       req.params.id,
       req.user.id,
       req.body.publicKey,
+      req.user.wallet,
     );
 
     res.json(result);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      error: "Unable to prepare trade.",
-    });
+    respondError(res, err, "Unable to prepare trade.");
   }
 };

@@ -1,119 +1,143 @@
-import { motion } from "framer-motion";
-import { ArrowUpRight, Circle, Trash2, Wallet } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Check, Copy, Trash2, Wallet } from "lucide-react";
+
 import ScoreBadge from "./ScoreBadge";
 import { deleteWallet } from "../api/walletApi";
+import { Modal } from "../../../shared/components/ui/States";
+import { copyText, formatAmount, shortAddress } from "../../../shared/format";
 
 export default function WalletCard({ wallet, score, onWalletDeleted }) {
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  async function handleDelete(event) {
-    event.stopPropagation();
-
-    const confirmed = window.confirm(
-      `Delete ${wallet.nickname} and all of its activity, alerts, and prepared copy trades? This cannot be undone.`,
-    );
-
-    if (!confirmed) return;
-
+  async function handleDelete() {
     try {
       setDeleting(true);
+      setError("");
       await deleteWallet(wallet.id);
+      setConfirming(false);
       await onWalletDeleted();
     } catch (err) {
       console.error("Unable to delete wallet.", err);
-      window.alert("Unable to delete this wallet. Please try again.");
+      setError(err.response?.data?.message || "Couldn't delete this wallet. Try again.");
     } finally {
       setDeleting(false);
     }
   }
 
+  async function copyAddress(event) {
+    event.stopPropagation();
+    try {
+      await copyText(wallet.wallet_address);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  const hasScore = score && score.score != null;
+
   return (
-    <motion.div
-      whileHover={{
-        y: -6,
-      }}
-      transition={{
-        duration: 0.2,
-      }}
-      onClick={() => navigate(`/dashboard/wallets/${wallet.id}`)}
-      className="group cursor-pointer overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl transition"
-    >
-      <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-violet-600/10 blur-3xl" />
-
-      <div className="relative">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 shadow-xl">
-              <Wallet size={24} className="text-white" />
-            </div>
-
-            <div>
-              <h3 className="text-xl font-bold">{wallet.nickname}</h3>
-
-              <div className="mt-1 flex items-center gap-2">
-                <Circle
-                  size={10}
-                  className="fill-emerald-400 text-emerald-400"
-                />
-
-                <span className="text-sm text-emerald-400">Active</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
+    <>
+      <article className="panel p-4 transition hover:border-line-strong">
+        <div className="flex items-start justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(`/dashboard/wallets/${wallet.id}`)}
+            className="flex min-w-0 items-center gap-3 text-left"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-accent">
+              <Wallet size={18} />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold">{wallet.nickname}</span>
+              <span className="mt-0.5 flex items-center gap-1.5 text-xs text-good">
+                <span className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-good" />
+                Watching
+              </span>
+            </span>
+          </button>
+          <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={handleDelete}
-              disabled={deleting}
-              aria-label={`Delete ${wallet.nickname}`}
-              className="rounded-xl p-2 text-slate-400 transition hover:bg-red-500/15 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={copyAddress}
+              className="rounded-full p-2 text-muted hover:bg-white/5 hover:text-ink"
+              aria-label={`Copy ${wallet.nickname} address`}
             >
-              <Trash2 size={18} />
+              {copied ? <Check size={16} /> : <Copy size={16} />}
             </button>
-            <ArrowUpRight className="opacity-30 transition group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setConfirming(true);
+              }}
+              className="rounded-full p-2 text-muted hover:bg-bad/10 hover:text-bad"
+              aria-label={`Stop tracking ${wallet.nickname}`}
+            >
+              <Trash2 size={16} />
+            </button>
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl bg-black/20 p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-500">
-            Wallet Address
-          </p>
+        <button
+          type="button"
+          onClick={() => navigate(`/dashboard/wallets/${wallet.id}`)}
+          className="inset mt-4 block w-full px-3 py-2.5 text-left"
+        >
+          <span className="text-[11px] uppercase tracking-wide text-faint">Address</span>
+          <span className="mt-1 block truncate font-mono text-[13px] text-muted">
+            <span className="sm:hidden">{shortAddress(wallet.wallet_address, 6)}</span>
+            <span className="hidden sm:inline">{wallet.wallet_address}</span>
+          </span>
+        </button>
 
-          <p className="mt-2 break-all font-mono text-sm text-slate-300">
-            {wallet.wallet_address}
-          </p>
-        </div>
-
-        {score && (
-          <div className="mt-6">
+        {hasScore ? (
+          <div className="mt-4">
             <ScoreBadge score={score.score} />
-
-            <div className="mt-5 grid grid-cols-3 gap-4">
-              <Metric title="Win Rate" value={`${score.winRate}%`} />
-
-              <Metric title="Activity" value={score.activityScore} />
-
-              <Metric title="Consistency" value={score.consistencyScore} />
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <Metric title="Win rate" value={`${formatAmount(score.winRate, 0)}%`} />
+              <Metric title="Activity" value={formatAmount(score.activityScore, 0)} />
+              <Metric title="Consistency" value={formatAmount(score.consistencyScore, 0)} />
             </div>
           </div>
-        )}
-      </div>
-    </motion.div>
+        ) : null}
+      </article>
+
+      <Modal
+        open={confirming}
+        title={`Stop tracking ${wallet.nickname}?`}
+        onClose={() => {
+          if (!deleting) setConfirming(false);
+        }}
+      >
+        <p className="text-sm leading-6 text-muted">
+          This removes the wallet plus its activity, alerts, and prepared copy trades. It does not touch funds.
+        </p>
+        {error ? <p className="mt-3 text-sm text-bad">{error}</p> : null}
+        <div className="mt-5 flex gap-2">
+          <button type="button" className="btn btn-ghost flex-1" onClick={() => setConfirming(false)} disabled={deleting}>
+            Keep
+          </button>
+          <button type="button" className="btn btn-danger flex-1" onClick={handleDelete} disabled={deleting}>
+            {deleting ? "Removing…" : "Stop tracking"}
+          </button>
+        </div>
+      </Modal>
+    </>
   );
 }
 
 function Metric({ title, value }) {
   return (
-    <div className="rounded-2xl bg-black/20 p-4 text-center">
-      <p className="text-xs uppercase tracking-widest text-slate-500">
-        {title}
-      </p>
-
-      <h2 className="mt-2 text-2xl font-black">{value}</h2>
+    <div className="inset px-2 py-2 text-center">
+      <p className="text-[11px] text-faint">{title}</p>
+      <p className="num mt-1 text-sm font-semibold">{value}</p>
     </div>
   );
 }
