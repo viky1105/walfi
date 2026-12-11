@@ -1,6 +1,7 @@
 const copyService = require("../services/copyService");
 const telegramService = require("../services/telegramService");
 const { respondError, badRequest } = require("../utils/httpError");
+const { assertSlippageBps } = require("../config/limits");
 
 exports.getSettings = async (req, res) => {
   try {
@@ -14,15 +15,11 @@ exports.getSettings = async (req, res) => {
 exports.saveSettings = async (req, res) => {
   try {
     const fixedSol = Number(req.body.fixed_sol);
-    const slippageBps = Number(req.body.slippage_bps);
-
     if (!Number.isFinite(fixedSol) || fixedSol <= 0) {
       throw badRequest("fixed_sol must be greater than zero");
     }
 
-    if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > 5_000) {
-      throw badRequest("slippage_bps must be between 0 and 5000");
-    }
+    const slippageBps = assertSlippageBps(req.body.slippage_bps);
 
     const settings = await copyService.saveSettings(req.user.id, {
       enabled: Boolean(req.body.enabled),
@@ -50,22 +47,6 @@ exports.generateLinkCode = async (req, res) => {
     console.error(err);
     res.status(500).json({ message: "Unable to generate a Telegram link code." });
   }
-};
-
-exports.linkTelegramChat = async (req, res) => {
-  const { code, chat_id, telegram_user_id } = req.body;
-
-  if (!code || !chat_id) {
-    return res.status(400).json({ message: "code and chat_id are required" });
-  }
-
-  const settings = await copyService.linkTelegramChat(
-    code,
-    chat_id,
-    telegram_user_id,
-  );
-
-  res.json(settings);
 };
 
 exports.setBotExecutionWallet = async (req, res) => {

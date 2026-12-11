@@ -3,6 +3,7 @@ const { z } = require("zod");
 
 const walletRepository = require("../repositories/walletRepository");
 const { badRequest, HttpError } = require("../utils/httpError");
+const { assertCanTrackAnotherWallet } = require("../config/limits");
 
 const addWalletSchema = z.object({
   nickname: z.string().trim().min(1).max(32),
@@ -37,6 +38,9 @@ async function addWallet(userId, body) {
   if (existingWallet) {
     throw badRequest("You're already tracking this wallet.");
   }
+
+  const tracked = await walletRepository.getWallets(userId);
+  assertCanTrackAnotherWallet(tracked?.length || 0);
 
   const wallet = await walletRepository.createWallet(
     userId,

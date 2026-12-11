@@ -1,10 +1,4 @@
-const DEFAULT_ORIGINS = [
-  "https://walfi.xyz",
-  "https://www.walfi.xyz",
-  "https://walfi.vercel.app",
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-];
+const DEFAULT_ORIGINS = ["https://walfi.xyz", "https://www.walfi.xyz"];
 
 const REQUIRED_ENV = ["SUPABASE_URL", "SUPABASE_KEY", "JWT_SECRET"];
 
@@ -22,20 +16,7 @@ function allowedOrigins() {
 function isAllowedOrigin(origin) {
   if (!origin) return true;
 
-  if (allowedOrigins().has(origin)) return true;
-
-  try {
-    const url = new URL(origin);
-    const host = url.hostname.toLowerCase();
-
-    return (
-      url.protocol === "https:" &&
-      host.endsWith(".vercel.app") &&
-      host.includes("walfi")
-    );
-  } catch {
-    return false;
-  }
+  return allowedOrigins().has(origin);
 }
 
 function corsOrigin(origin, callback) {
@@ -59,7 +40,7 @@ function assertRequiredEnv() {
 
   if (!process.env.HELIUS_WEBHOOK_SECRET) {
     console.warn(
-      "HELIUS_WEBHOOK_SECRET is not set. Helius webhooks are accepted without authentication until it is configured.",
+      "HELIUS_WEBHOOK_SECRET is not set. Helius webhooks are rejected until it is configured.",
     );
   }
 

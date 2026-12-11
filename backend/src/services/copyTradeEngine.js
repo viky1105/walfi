@@ -6,6 +6,7 @@ const { SOL_MINT } = require("../config/constants");
 const executionQueue = require("./executionQueue");
 const { PublicKey } = require("@solana/web3.js");
 const { getConnection } = require("./solanaRpc");
+const { capSlippageBps } = require("../config/limits");
 
 const LAMPORTS_PER_SOL = 1_000_000_000;
 const FEE_RESERVE_LAMPORTS = 10_000_000; // 0.01 SOL for transaction and account-creation costs.
@@ -31,7 +32,7 @@ async function processCopyTrade({ wallet, token, metadata }) {
 
     const fixedSol = Number(settings.fixed_sol || 0);
     const lamports = Math.floor(fixedSol * LAMPORTS_PER_SOL);
-    const slippageBps = Number(settings.slippage_bps || 50);
+    const slippageBps = capSlippageBps(settings.slippage_bps);
     const executionWallet = settings.execution_wallet;
 
     if (!executionWallet) {

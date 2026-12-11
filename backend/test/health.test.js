@@ -30,3 +30,37 @@ test("GET /health reports the process is up", async () => {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("Helius webhook returns 503 when the secret is unset and 401 when the header is wrong", async () => {
+  const previous = process.env.HELIUS_WEBHOOK_SECRET;
+  const server = http.createServer(app);
+  const port = await listen(server);
+
+  async function post(authorization) {
+    return fetch(`http://127.0.0.1:${port}/api/webhooks/helius`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(authorization ? { authorization } : {}),
+      },
+      body: "[]",
+    });
+  }
+
+  try {
+    delete process.env.HELIUS_WEBHOOK_SECRET;
+    const unconfigured = await post();
+    assert.equal(unconfigured.status, 503);
+
+    process.env.HELIUS_WEBHOOK_SECRET = "hook-secret";
+    const rejected = await post();
+    assert.equal(rejected.status, 401);
+
+    const authorized = await post("hook-secret");
+    assert.equal(authorized.status, 400);
+  } finally {
+    if (previous === undefined) delete process.env.HELIUS_WEBHOOK_SECRET;
+    else process.env.HELIUS_WEBHOOK_SECRET = previous;
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

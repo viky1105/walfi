@@ -1,28 +1,13 @@
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../../../shared/layouts/DashboardLayout";
 import DashboardStats from "../components/DashboardStats";
 import WalletsPage from "../../wallets/pages/WalletsPage";
 import ActivityFeed from "../../activity/components/ActivityFeed";
 import AlertPanel from "../../alerts/components/AlertPanel";
-import { copyText } from "../../../shared/format";
-
-const UTILITY_TOKEN_CA = "FPd1DFZvYAtPFumaWmQpfCKcYRdG4vB463LWnYuBpump";
 
 export default function DashboardPage() {
-  const [copied, setCopied] = useState(false);
   const [statsVersion, setStatsVersion] = useState(0);
-
-  async function copyTokenAddress() {
-    try {
-      await copyText(UTILITY_TOKEN_CA);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch (err) {
-      console.error("Unable to copy the utility token address.", err);
-    }
-  }
 
   return (
     <DashboardLayout>
@@ -41,15 +26,9 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <section className="panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-xs text-muted">walfi utility token</p>
-            <p className="mt-1 truncate font-mono text-[13px] text-ink">{UTILITY_TOKEN_CA}</p>
-          </div>
-          <button type="button" onClick={copyTokenAddress} className="btn btn-ghost shrink-0">
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? "Copied" : "Copy"}
-          </button>
+        <section className="panel p-4">
+          <p className="text-xs text-muted">walfi utility token</p>
+          <p className="mt-1 text-sm font-medium text-ink">Coming soon</p>
         </section>
 
         <DashboardStats key={statsVersion} />
