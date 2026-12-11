@@ -51,7 +51,7 @@ export default function LoginPage() {
 
   return (
     <Container>
-      <div className="mx-auto flex min-h-screen max-w-6xl flex-col-reverse justify-center gap-10 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:gap-16">
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center gap-10 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:gap-16">
         <div className="rise flex-1">
           <Logo />
           <p className="mt-8 text-xs font-medium uppercase tracking-[0.18em] text-faint">
