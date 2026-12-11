@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
   },
   "keywords": [],
   "author": "",
@@ -13,16 +14,17 @@
   "type": "commonjs",
   "dependencies": {
     "@solana/web3.js": "^1.98.4",
-    "@supabase/server": "^1.2.0",
+    "@supabase/supabase-js": "^2.110.0",
     "axios": "^1.18.1",
     "bs58": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "socket.io": "^4.8.3",
     "tweetnacl": "^1.0.3",
-    "uuid": "^14.0.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {

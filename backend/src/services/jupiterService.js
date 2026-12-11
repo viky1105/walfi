@@ -1,4 +1,4 @@
-const axios = require("axios");
+const { requestWithRetry } = require("./httpRetry");
 
 const JUPITER_API = "https://api.jup.ag/swap/v1";
 
@@ -9,21 +9,18 @@ async function getQuote(inputMint, outputMint, amount, slippageBps = 50) {
     );
   }
 
-  try {
-    const { data } = await axios.get(`${JUPITER_API}/quote`, {
-      params: {
-        inputMint,
-        outputMint,
-        amount,
-        slippageBps,
-      },
-    });
+  const { data } = await requestWithRetry({
+    method: "get",
+    url: `${JUPITER_API}/quote`,
+    params: {
+      inputMint,
+      outputMint,
+      amount,
+      slippageBps,
+    },
+  });
 
-    return data;
-  } catch (err) {
-    console.error("Jupiter Quote Error:", err.response?.data || err.message);
-    throw err;
-  }
+  return data;
 }
 
 module.exports = {

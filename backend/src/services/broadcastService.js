@@ -1,36 +1,103 @@
-const { Connection, VersionedTransaction } = require("@solana/web3.js");
+const { VersionedTransaction } = require("@solana/web3.js");
 
 const paperTradeRepository = require("../repositories/paperTradeRepository");
+const { badRequest } = require("../utils/httpError");
+const {
+  getConnection,
+  confirmSignature,
+} = require("./solanaRpc");
 
-const connection = new Connection(process.env.SOLANA_RPC);
+async function confirmInBackground(tradeId, signature) {
+  const connection = getConnection();
+
+  if (!connection) return;
+
+  try {
+    await confirmSignature(connection, signature, 120_000);
+    await paperTradeRepository.finishTrade(tradeId, signature);
+  } catch (err) {
+    if (err.code === "CONFIRM_TIMEOUT") {
+      console.error(
+        "Copy trade is still confirming after the follow-up window:",
+        signature,
+      );
+      return;
+    }
+
+    console.error("Background confirmation failed:", err.message);
+
+    if (err.statusCode === 400) {
+      await paperTradeRepository.updateStatus(tradeId, { status: "FAILED" });
+    }
+  }
+}
 
 async function broadcastTrade(userId, tradeId, signedTransaction) {
+  if (!tradeId) {
+    throw badRequest("A trade id is required.");
+  }
+
+  if (
+    typeof signedTransaction !== "string" ||
+    signedTransaction.length < 32 ||
+    signedTransaction.length > 12_000
+  ) {
+    throw badRequest("A signed transaction is required.");
+  }
+
   const trade = await paperTradeRepository.getTrade(tradeId, userId);
 
   if (!trade) {
-    throw new Error("Trade not found.");
+    throw badRequest("Trade not found.");
   }
 
   if (trade.status !== "READY_TO_SIGN") {
-    throw new Error("Trade is no longer executable.");
+    throw badRequest("Trade is no longer executable.");
+  }
+
+  let transaction;
+
+  try {
+    transaction = VersionedTransaction.deserialize(
+      Buffer.from(signedTransaction, "base64"),
+    );
+  } catch {
+    throw badRequest("Signed transaction could not be read.");
+  }
+
+  const connection = getConnection();
+
+  if (!connection) {
+    throw badRequest("SOLANA_RPC is not configured.");
   }
 
   await paperTradeRepository.updateStatus(tradeId, { status: "EXECUTING" });
 
   try {
-    const tx = VersionedTransaction.deserialize(
-      Buffer.from(signedTransaction, "base64"),
-    );
+    const signature = await connection.sendTransaction(transaction);
 
-    const signature = await connection.sendTransaction(tx);
+    try {
+      await confirmSignature(connection, signature);
+    } catch (err) {
+      if (err.code === "CONFIRM_TIMEOUT") {
+        void confirmInBackground(tradeId, signature);
+        return { signature, pending: true };
+      }
 
-    await connection.confirmTransaction(signature);
+      throw err;
+    }
 
-    await paperTradeRepository.finishTrade(tradeId, signature);
+    try {
+      await paperTradeRepository.finishTrade(tradeId, signature);
+    } catch (err) {
+      console.error(
+        "Trade confirmed on-chain but the status update failed:",
+        signature,
+        err.message,
+      );
+    }
 
-    return {
-      signature,
-    };
+    return { signature };
   } catch (err) {
     await paperTradeRepository.updateStatus(tradeId, { status: "FAILED" });
     throw err;

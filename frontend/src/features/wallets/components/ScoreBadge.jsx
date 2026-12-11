@@ -1,17 +1,13 @@
 export default function ScoreBadge({ score }) {
-  let bg = "bg-red-600";
+  if (score == null || Number.isNaN(Number(score))) return null;
 
-  if (score >= 90) {
-    bg = "bg-green-600";
-  } else if (score >= 75) {
-    bg = "bg-yellow-500";
-  }
+  let tone = "bg-bad/15 text-bad";
+  if (score >= 90) tone = "bg-good/15 text-good";
+  else if (score >= 75) tone = "bg-warn/15 text-warn";
 
   return (
-    <span
-      className={`${bg} rounded-full px-3 py-1 text-sm font-bold text-white`}
-    >
-      ⭐ {score}
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
+      Score {score}
     </span>
   );
 }

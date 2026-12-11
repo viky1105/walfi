@@ -14,4 +14,21 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const url = error.config?.url || "";
+    const isAuthCall = url.includes("/auth/");
+
+    if (error.response?.status === 401 && !isAuthCall) {
+      localStorage.removeItem("walfi_token");
+      if (window.location.pathname !== "/" && window.location.pathname !== "/login") {
+        window.location.assign("/");
+      }
+    }
+
+    return Promise.reject(error);
+  },
+);
+
 export default api;

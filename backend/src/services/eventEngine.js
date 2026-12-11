@@ -5,7 +5,7 @@ const tokenService = require("./tokenService");
 const alertService = require("./alertService");
 const telegramService = require("./telegramService");
 const copyService = require("./copyService");
-const { getIO } = require("../socket/socket");
+const { emitWalletActivity } = require("../socket/socket");
 const { calculateBuyPrice } = require("./priceEngine");
 const copyTradeEngine = require("./copyTradeEngine");
 
@@ -38,15 +38,12 @@ async function processEvent(parsedTx) {
     }
   }
 
-  const io = getIO();
+  emitWalletActivity(
+    wallets.map((wallet) => wallet.user_id),
+    { signature: parsedTx.signature },
+  );
 
-  io.emit("wallet_activity", {
-    wallet: parsedTx.wallet,
-    signature: parsedTx.signature,
-    timestamp: parsedTx.timestamp,
-  });
-
-  console.log("📡 Live event emitted.");
+  console.log("Live event emitted.");
 }
 
 async function processWalletEvent(wallet, parsedTx) {

@@ -1,10 +1,13 @@
-import "./Logo.css";
+export default function Logo({ size = "md" }) {
+  const mark = size === "sm" ? "h-7 w-7" : "h-9 w-9";
+  const text = size === "sm" ? "text-[17px]" : "text-xl";
 
-export default function Logo() {
   return (
-    <div className="walfi-logo">
-      <img src="/walfi.png" alt="Walfi logo" className="walfi-logo__mark" />
-      <span className="walfi-logo__text">Walfi</span>
+    <div className="flex items-center gap-2 text-ink">
+      <img src="/walfi.svg" alt="" className={`${mark} rounded-lg`} />
+      <span className={`${text} font-semibold tracking-tight`}>
+        wal<span className="text-accent">fi</span>
+      </span>
     </div>
   );
 }

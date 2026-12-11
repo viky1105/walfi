@@ -5,8 +5,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/Geist-Regular.woff2") format("woff2"),
-       url("/fonts/Geist-Regular.ttf") format("truetype");
+  src: url("/fonts/Geist-Regular.woff2") format("woff2");
 }
 
 @font-face {
@@ -14,8 +13,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("/fonts/Geist-SemiBold.woff2") format("woff2"),
-       url("/fonts/Geist-SemiBold.ttf") format("truetype");
+  src: url("/fonts/Geist-SemiBold.woff2") format("woff2");
 }
 
 @font-face {
@@ -23,31 +21,23 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/fonts/Geist-Bold.woff2") format("woff2"),
-       url("/fonts/Geist-Bold.ttf") format("truetype");
+  src: url("/fonts/Geist-Bold.woff2") format("woff2");
 }
 
-/* ==========================
-   WALFI DESIGN SYSTEM
-========================== */
-
-:root {
-  --background: #070b14;
-  --background-secondary: #0b1220;
-  --surface: rgba(17, 24, 39, 0.72);
-  --surface-hover: rgba(24, 33, 52, 0.85);
-
-  --border: rgba(255, 255, 255, 0.08);
-
-  --text: #f8fafc;
-  --text-secondary: #94a3b8;
-
-  --primary: #7c3aed;
-  --primary-light: #9f67ff;
-
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #0b0d11;
+  --color-panel: #141820;
+  --color-panel-2: #1b212b;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-ink: #f4f6f8;
+  --color-muted: #9aa3b2;
+  --color-faint: #6d7686;
+  --color-accent: #b7a6ff;
+  --color-good: #3dcc8e;
+  --color-bad: #ff6b81;
+  --color-warn: #e8b34d;
 }
 
 html {
@@ -57,167 +47,176 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-
-  background:
-    radial-gradient(circle at top left, rgba(124,58,237,.22), transparent 35%),
-    radial-gradient(circle at top right, rgba(59,130,246,.15), transparent 30%),
-    var(--background);
-
-  color: var(--text);
-
-  font-family:
-    "Geist",
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    sans-serif;
-
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Scrollbar */
+::selection {
+  background: rgba(183, 166, 255, 0.35);
+}
 
 ::-webkit-scrollbar {
   width: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #313a53;
-  border-radius: 100px;
+  background: #2a3140;
+  border-radius: 999px;
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: #49526b;
-}
-
-/* Selection */
-
-::selection {
-  background: rgba(124,58,237,.45);
-}
-
-/* Links */
 
 a {
-  transition: .25s;
+  color: inherit;
+  text-decoration: none;
 }
 
-/* Buttons */
-
-button {
-  transition:
-    transform .18s ease,
-    opacity .18s ease,
-    background-color .25s ease,
-    box-shadow .25s ease;
-}
-
-button:hover {
-  transform: translateY(-1px);
-}
-
-button:active {
-  transform: scale(.98);
-}
-
-/* Inputs */
-
+button,
 input,
 textarea,
 select {
-  transition: .2s;
+  font: inherit;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none;
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(183, 166, 255, 0.8);
+  outline-offset: 2px;
 }
 
-/* Glass */
-
-.glass {
-  backdrop-filter: blur(18px);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow:
-    0 10px 40px rgba(0,0,0,.35);
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Hover Card */
+.panel {
+    border: 1px solid var(--color-line);
+    background: var(--color-panel);
+    border-radius: 16px;
+  }
 
-.hover-card {
-  transition:
-    transform .22s ease,
-    border-color .22s ease,
-    background .22s ease;
-}
+  .inset {
+    border: 1px solid var(--color-line);
+    background: rgba(11, 13, 17, 0.55);
+    border-radius: 12px;
+  }
 
-.hover-card:hover {
-  transform: translateY(-3px);
-  background: var(--surface-hover);
-  border-color: rgba(124,58,237,.35);
-}
+  .btn {
+    display: inline-flex;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+  }
 
-/* Fade */
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 
-.fade-in {
-  animation: fade .45s ease;
-}
+  a.btn-primary,
+  .btn-primary {
+    background: #f4f6f8;
+    color: #12141a;
+  }
 
-@keyframes fade {
+  .btn-primary:hover:not(:disabled) {
+    background: #ffffff;
+  }
+
+  a.btn-ghost,
+  .btn-ghost {
+    border: 1px solid var(--color-line);
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .btn-danger {
+    background: rgba(255, 107, 129, 0.14);
+    color: #ffb3be;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(255, 107, 129, 0.22);
+  }
+
+  .field {
+    height: 44px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--color-line);
+    background: #0d1016;
+    padding: 0 12px;
+    color: var(--color-ink);
+    outline: none;
+  }
+
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+
+  .field:focus {
+    border-color: rgba(183, 166, 255, 0.7);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+@keyframes rise {
   from {
-    opacity:0;
-    transform:translateY(12px);
+    opacity: 0;
+    transform: translateY(6px);
   }
-
   to {
-    opacity:1;
-    transform:none;
+    opacity: 1;
+    transform: none;
   }
 }
-@keyframes pulse-soft {
-  0% {
-    opacity: 0.4;
-    transform: scale(0.95);
-  }
 
+.rise {
+  animation: rise 280ms ease;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
   50% {
     opacity: 1;
-    transform: scale(1.08);
-  }
-
-  100% {
-    opacity: 0.4;
-    transform: scale(0.95);
   }
 }
 
 .live-dot {
   animation: pulse-soft 1.8s infinite ease-in-out;
 }
-.wallet-adapter-button {
-  width: 100% !important;
-  height: 56px !important;
-  border-radius: 18px !important;
-  background: linear-gradient(135deg, #7c3aed, #9333ea) !important;
-  color: white !important;
-  font-weight: 700 !important;
-  font-size: 16px !important;
-  transition: all .25s ease !important;
-  box-shadow: 0 10px 30px rgba(124,58,237,.30);
-}
 
-.wallet-adapter-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgba(124,58,237,.45);
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-.wallet-adapter-button:not([disabled]):hover {
-  background: linear-gradient(135deg, #8b5cf6, #a855f7) !important;
+  .rise,
+  .live-dot {
+    animation: none;
+  }
 }

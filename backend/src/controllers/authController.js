@@ -1,4 +1,5 @@
 const authService = require("../services/authService");
+const { respondError } = require("../utils/httpError");
 
 exports.getChallenge = async (req, res) => {
   try {
@@ -14,11 +15,7 @@ exports.getChallenge = async (req, res) => {
 
     res.json(challenge);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: "Internal Server Error",
-    });
+    respondError(res, err, "Internal Server Error");
   }
 };
 
@@ -28,10 +25,6 @@ exports.verifySignature = async (req, res) => {
 
     res.json(result);
   } catch (err) {
-    console.error(err);
-
-    res.status(400).json({
-      message: err.message,
-    });
+    respondError(res, err, "Internal Server Error");
   }
 };

@@ -8,28 +8,16 @@ async function getWalletScores(userId) {
 
   if (error) throw error;
 
-  const scoredWallets = wallets.map((wallet) => {
-    const tradeScore = Math.floor(Math.random() * 25) + 75;
-    const activityScore = Math.floor(Math.random() * 20) + 80;
-    const consistencyScore = Math.floor(Math.random() * 15) + 85;
-    const winRate = Math.floor(Math.random() * 20) + 80;
-
-    const totalScore = Math.round(
-      tradeScore * 0.3 +
-        activityScore * 0.2 +
-        consistencyScore * 0.1 +
-        winRate * 0.4,
-    );
-
-    return {
-      ...wallet,
-      score: totalScore,
-      winRate,
-      activityScore,
-      consistencyScore,
-      tradeScore,
-    };
-  });
+  // Scores used to be random on every request. Until a real performance
+  // model exists, return the tracked wallet without fabricated metrics.
+  const scoredWallets = wallets.map((wallet) => ({
+    ...wallet,
+    score: null,
+    winRate: null,
+    activityScore: null,
+    consistencyScore: null,
+    tradeScore: null,
+  }));
 
   return scoredWallets;
 }

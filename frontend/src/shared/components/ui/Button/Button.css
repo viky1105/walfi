@@ -1,44 +1,20 @@
-.walfi-button{
-
-    width:100%;
-
-    height:54px;
-
-    border:none;
-
-    border-radius:16px;
-
-    cursor:pointer;
-
-    font-size:16px;
-
-    font-weight:700;
-
-    color:white;
-
-    background:linear-gradient(
-        135deg,
-        #7C3AED,
-        #A855F7
-    );
-
-    transition:.3s;
-
+.walfi-button {
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #12141a;
+  background: #f4f6f8;
 }
 
-.walfi-button:hover{
-
-    transform:translateY(-2px);
-
-    box-shadow:
-    0 15px 40px rgba(124,58,237,.45);
-
+.walfi-button:hover {
+  background: #ffffff;
 }
 
-.walfi-button:disabled{
-
-    opacity:.6;
-
-    cursor:not-allowed;
-
+.walfi-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

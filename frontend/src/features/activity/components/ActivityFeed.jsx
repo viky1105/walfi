@@ -3,77 +3,87 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import ActivityCard from "./ActivityCard";
 import { getRecentActivity } from "../api/activityApi";
 import { useSocket } from "../../../shared/context/useSocket";
+import { EmptyState, ErrorState, LoadingBlock } from "../../../shared/components/ui/States";
 
-export default function ActivityFeed() {
+export default function ActivityFeed({ variant = "page" }) {
   const [activities, setActivities] = useState([]);
   const [isExpanded, setIsExpanded] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const socket = useSocket();
+  const panel = variant === "panel";
 
   async function loadActivity() {
     try {
+      setError("");
       const data = await getRecentActivity();
-      setActivities(data);
+      setActivities(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error(err);
+      setError(err.response?.data?.message || "Couldn't load activity.");
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    queueMicrotask(() => {
+    const frame = requestAnimationFrame(() => {
       void loadActivity();
     });
+    return () => cancelAnimationFrame(frame);
   }, []);
+
   useEffect(() => {
-    socket.on("wallet_activity", async () => {
-      console.log("📡 Live activity received");
+    if (!socket) return undefined;
 
-      await loadActivity();
-    });
+    const onActivity = () => {
+      void loadActivity();
+    };
 
+    socket.on("wallet_activity", onActivity);
     return () => {
-      socket.off("wallet_activity");
+      socket.off("wallet_activity", onActivity);
     };
   }, [socket]);
 
   return (
-    <div>
-      <div className="mb-8 flex items-center justify-between gap-4">
+    <section>
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm uppercase tracking-[0.25em] text-violet-400">
-            Live Feed
-          </p>
-
-          <h1 className="mt-2 text-4xl font-black">Wallet Activity</h1>
-
-          <p className="mt-2 text-slate-400">
-            Real-time trades from every wallet you're tracking.
-          </p>
+          <h2 className={panel ? "text-base font-semibold" : "text-[1.65rem] font-semibold tracking-tight"}>
+            {panel ? "Activity" : "Wallet activity"}
+          </h2>
+          <p className="mt-1 text-sm text-muted">Swaps from wallets you track.</p>
         </div>
-
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
           aria-expanded={isExpanded}
-          className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-300 transition hover:bg-white/10"
+          className="btn btn-ghost h-9 px-3"
         >
-          {isExpanded ? "Collapse" : "Expand"}
+          {isExpanded ? "Hide" : "Show"}
           {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
       </div>
 
-      {isExpanded && (
-        <>
-          {activities.length === 0 ? (
-            <div className="rounded-xl border border-slate-700 bg-slate-900 p-6">
-              <p className="text-slate-400">No activity yet.</p>
-            </div>
-          ) : (
-            activities.map((activity) => (
+      {isExpanded ? (
+        loading ? (
+          <LoadingBlock label="Loading activity" />
+        ) : error ? (
+          <ErrorState body={error} onRetry={loadActivity} />
+        ) : activities.length === 0 ? (
+          <EmptyState
+            title="No swaps yet"
+            body="When a tracked wallet trades, it shows up here within a few seconds."
+          />
+        ) : (
+          <div className="space-y-3">
+            {activities.map((activity) => (
               <ActivityCard key={activity.id} activity={activity} />
-            ))
-          )}
-        </>
-      )}
-    </div>
+            ))}
+          </div>
+        )
+      ) : null}
+    </section>
   );
 }
